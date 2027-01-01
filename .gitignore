@@ -1,0 +1,12 @@
+# Build artifacts
+workers/main.wasm
+*.zip
+
+# Backups / temp
+_backup/
+package/
+*.bak
+*.tmp
+
+# OS
+.DS_Store
