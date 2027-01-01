@@ -8,7 +8,7 @@
 | **App-ID** | `de.bhqpy.mudwagon` |
 | **Slug** | `mudwagon` |
 | **Version** | 0.2.15 |
-| **Entwickler** | bhqpy (https://bhqpy.de) |
+| **Entwickler** | bhqpy (https://github/bhqpy) |
 | **Mindestens Leafen** | 1.0.0 |
 | **Beschreibung** | E-Mail-App mit Unterstützung für IMAP/SMTP und JMAP, jeder Benutzer kann bis zu 10 eigene Mail-Konten einrichten |
 
