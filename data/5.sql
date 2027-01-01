@@ -1,0 +1,1 @@
+ALTER TABLE mail_accounts ADD COLUMN email_address TEXT NOT NULL DEFAULT '';

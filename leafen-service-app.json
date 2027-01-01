@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "id": "de.bhqpy.mudwagon",
+  "slug": "mudwagon",
+  "version": "0.2.15",
+  "minLeafen": "1.0.0",
+  "name": {
+    "en": "Mudwagon",
+    "de": "Mudwagon",
+    "ko": "머드왜건"
+  },
+  "description": {
+    "en": "Send and read mail from your own mail account via IMAP/SMTP or JMAP",
+    "de": "E-Mails von Ihrem eigenen Mail-Konto senden und lesen per IMAP/SMTP oder JMAP",
+    "ko": "IMAP/SMTP 또는 JMAP을 통해 자신의 메일 계정에서 메일을 보내고 읽습니다."
+  },
+  "developer": {
+    "name": "bhqpy",
+    "url": "https://bhqpy.de"
+  },
+  "icon": "ui/icon.svg",
+  "screen": "ui/index.html",
+  "worker": "workers/main.wasm",
+  "actions": [
+    "send",
+    "sync",
+    "read",
+    "settings",
+    "jmapsync",
+    "jmapsend",
+    "listaccounts",
+    "addaccount",
+    "setdefaultaccount",
+    "removeaccount",
+    "listfolders",
+    "readmessage",
+    "updateaccount",
+    "listtasks",
+    "resolvetask",
+    "approveaccount"
+  ],
+  "reads": [
+    "read",
+    "settings",
+    "listfolders",
+    "readmessage"
+  ],
+  "notices": true,
+  "longRunning": {
+    "action": "sync"
+  },
+  "files": {},
+  "credentials": [
+    {
+      "key": "mudwagon",
+      "name": {
+        "en": "Mail account",
+        "de": "Mail-Konto",
+        "ko": "메일 계정"
+      },
+      "help": {
+        "en": "Your email address and password for IMAP, SMTP or JMAP",
+        "de": "Ihre E-Mail-Adresse und Ihr Passwort für IMAP, SMTP oder JMAP",
+        "ko": "IMAP, SMTP 또는 JMAP을 위한 이메일 주소와 비밀번호입니다."
+      },
+      "fields": [
+        {
+          "key": "user",
+          "name": {
+            "en": "Email address",
+            "de": "E-Mail-Adresse",
+            "ko": "이메일 주소"
+          }
+        },
+        {
+          "key": "password",
+          "name": {
+            "en": "Password",
+            "de": "Passwort",
+            "ko": "비밀번호"
+          },
+          "secret": true
+        }
+      ]
+    }
+  ],
+  "network": {
+    "mail": {
+      "to": "anyone"
+    },
+    "oauth": [
+      {
+        "key": "mudwagon",
+        "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+        "tokenUrl": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://mail.google.com/",
+          "https://www.googleapis.com/auth/gmail.send"
+        ],
+        "client": {
+          "id": "de.bhqpy.mudwagon"
+        }
+      }
+    ],
+    "relay": [
+      {
+        "url": "https://jmap.example.com/",
+        "credentials": [
+          "mudwagon"
+        ]
+      }
+    ],
+    "sockets": [
+      {
+        "host": "{{setting:imap}}",
+        "tls": true,
+        "credentials": [
+          "mudwagon"
+        ],
+        "login": "imap"
+      },
+      {
+        "host": "{{setting:smtp}}",
+        "tls": true,
+        "credentials": [
+          "mudwagon"
+        ],
+        "login": "smtp"
+      }
+    ]
+  },
+  "settings": [
+    {
+      "key": "imap",
+      "type": "address",
+      "name": {
+        "en": "IMAP server",
+        "de": "IMAP-Server",
+        "ko": "IMAP 서버"
+      },
+      "help": {
+        "en": "Host name or IP address of your IMAP server",
+        "de": "Hostname oder IP-Adresse Ihres IMAP-Servers",
+        "ko": "자신의 IMAP 서버의 호스트명 또는 IP 주소입니다."
+      },
+      "defaultPort": 993
+    },
+    {
+      "key": "smtp",
+      "type": "address",
+      "name": {
+        "en": "SMTP server",
+        "de": "SMTP-Server",
+        "ko": "SMTP 서버"
+      },
+      "help": {
+        "en": "Host name or IP address of your SMTP server",
+        "de": "Hostname oder IP-Adresse Ihres SMTP-Servers",
+        "ko": "자신의 SMTP 서버의 호스트명 또는 IP 주소입니다."
+      },
+      "defaultPort": 465
+    },
+    {
+      "key": "jmap",
+      "type": "url",
+      "name": {
+        "en": "JMAP server",
+        "de": "JMAP-Server",
+        "ko": "JMAP 서버"
+      },
+      "help": {
+        "en": "Base URL of your JMAP server (e.g. https://jmap.example.com/)",
+        "de": "Basis-URL Ihres JMAP-Servers (z. B. https://jmap.example.com/)",
+        "ko": "자신의 JMAP 서버의 기본 URL입니다. (예: https://jmap.example.com/)"
+      }
+    }
+  ],
+  "storage": {
+    "migrations": [
+      "CREATE TABLE messages (\n  id INTEGER PRIMARY KEY,\n  subject TEXT NOT NULL,\n  body TEXT NOT NULL,\n  from_addr TEXT NOT NULL,\n  to_addr TEXT NOT NULL,\n  received_at TEXT NOT NULL,\n  flag_read INTEGER NOT NULL DEFAULT 0,\n  uid TEXT UNIQUE NOT NULL,\n  protocol TEXT NOT NULL DEFAULT 'imap',\n  folder TEXT NOT NULL DEFAULT 'Inbox',\n  account_key TEXT NOT NULL DEFAULT 'mail'\n);\n\nCREATE TABLE folders (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  uidvalidity TEXT NOT NULL,\n  uidnext INTEGER NOT NULL DEFAULT 1,\n  protocol TEXT NOT NULL DEFAULT 'imap'\n);",
+      "CREATE TABLE attachments (\n  id INTEGER PRIMARY KEY,\n  message_id INTEGER NOT NULL,\n  name TEXT NOT NULL,\n  mime_type TEXT NOT NULL,\n  size INTEGER NOT NULL,\n  file_id TEXT NOT NULL,\n  FOREIGN KEY(message_id) REFERENCES messages(id)\n);\n\nCREATE INDEX idx_attachments_message ON attachments(message_id);",
+      "CREATE TABLE mail_accounts (\n  id INTEGER PRIMARY KEY,\n  person_id TEXT NOT NULL,\n  credential_key TEXT NOT NULL UNIQUE,\n  display_name TEXT NOT NULL,\n  is_default INTEGER NOT NULL DEFAULT 0,\n  protocol TEXT NOT NULL DEFAULT 'imap',\n  -- IMAP/SMTP server settings (user-provided)\n  imap_host TEXT,\n  imap_port INTEGER DEFAULT 993,\n  smtp_host TEXT,\n  smtp_port INTEGER DEFAULT 465,\n  -- JMAP server setting (user-provided)\n  jmap_host TEXT,\n  use_oauth INTEGER NOT NULL DEFAULT 0,\n  created_at TEXT NOT NULL\n);\n\nCREATE INDEX idx_mail_accounts_person ON mail_accounts(person_id);\nCREATE INDEX idx_mail_accounts_default ON mail_accounts(person_id, is_default);",
+      "ALTER TABLE messages ADD COLUMN body_text TEXT NOT NULL DEFAULT '';\nALTER TABLE messages ADD COLUMN body_html TEXT NOT NULL DEFAULT '';\nALTER TABLE messages ADD COLUMN preview TEXT NOT NULL DEFAULT '';\nALTER TABLE messages ADD COLUMN is_read INTEGER NOT NULL DEFAULT 0;\nALTER TABLE messages ADD COLUMN has_attachments INTEGER NOT NULL DEFAULT 0;\nALTER TABLE folders ADD COLUMN account_key TEXT NOT NULL DEFAULT '';\nALTER TABLE folders ADD COLUMN type TEXT NOT NULL DEFAULT 'custom';\nALTER TABLE folders ADD COLUMN remote_id TEXT NOT NULL DEFAULT '';",
+      "ALTER TABLE mail_accounts ADD COLUMN email_address TEXT NOT NULL DEFAULT '';",
+      "CREATE TABLE tasks (\n  id INTEGER PRIMARY KEY,\n  kind TEXT NOT NULL,\n  status TEXT NOT NULL DEFAULT 'open',\n  title TEXT NOT NULL,\n  detail TEXT NOT NULL DEFAULT '',\n  account_key TEXT NOT NULL DEFAULT '',\n  person_id TEXT NOT NULL DEFAULT '',\n  created_at TEXT NOT NULL,\n  resolved_at TEXT NOT NULL DEFAULT ''\n);\nCREATE INDEX idx_tasks_status ON tasks(status);\nCREATE INDEX idx_tasks_person ON tasks(person_id);",
+      "ALTER TABLE mail_accounts ADD COLUMN status TEXT NOT NULL DEFAULT 'approved';"
+    ]
+  },
+  "timeoutSeconds": 30,
+  "memoryMb": 64,
+  "tables": [
+    {
+      "key": "requests",
+      "file": "tables/requests.json"
+    }
+  ]
+}

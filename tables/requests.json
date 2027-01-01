@@ -1,0 +1,60 @@
+{
+  "language": "de",
+  "names": {
+    "en": {
+      "Anfragen": "Requests",
+      "Anfrage": "Request",
+      "Art": "Type",
+      "Status": "Status",
+      "Konto": "Account",
+      "E-Mail": "Email",
+      "Details": "Details",
+      "Erstellt am": "Created at"
+    },
+    "ko": {
+      "Anfragen": "요청",
+      "Anfrage": "요청",
+      "Art": "유형",
+      "Status": "상태",
+      "Konto": "계정",
+      "E-Mail": "이메일",
+      "Details": "세부 정보",
+      "Erstellt am": "생성일"
+    }
+  },
+  "steps": [
+    {
+      "key": "requests",
+      "tool": "create-database",
+      "args": {
+        "parent": { "page_id": "{{root}}" },
+        "title": "Anfragen",
+        "schema": "CREATE TABLE (\"Anfrage\" TITLE, \"Art\" SELECT('Fehler':red, 'Verbindung prüfen':orange), \"Status\" SELECT('Offen':yellow, 'Erledigt':green), \"Konto\" RICH_TEXT, \"E-Mail\" EMAIL, \"Details\" RICH_TEXT, \"Erstellt am\" DATE)"
+      }
+    },
+    {
+      "key": "open",
+      "tool": "create-view",
+      "args": {
+        "database_id": "{{requests.id}}",
+        "data_source_id": "{{requests.data_source_id}}",
+        "name": "Offen",
+        "type": "table",
+        "filter": {
+          "property": "Status",
+          "select": { "equals": "Offen" }
+        }
+      }
+    },
+    {
+      "key": "all",
+      "tool": "create-view",
+      "args": {
+        "database_id": "{{requests.id}}",
+        "data_source_id": "{{requests.data_source_id}}",
+        "name": "Alle",
+        "type": "table"
+      }
+    }
+  ]
+}
